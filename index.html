@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moon Company — Autos de Élite</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050508;
+    --deep: #0a0a12;
+    --gold: #c9a84c;
+    --gold-light: #e8c96d;
+    --silver: #b8bcc8;
+    --white: #f0f0f5;
+    --red: #c0392b;
+    --red-bright: #e74c3c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, opacity 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.4s ease, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* Canvas stars */
+  #stars-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; width: 100%;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 60px;
+    background: linear-gradient(to bottom, rgba(5,5,8,0.95), transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(201,168,76,0.4);
+  }
+  .logo span { color: var(--white); }
+
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 40px;
+  }
+  nav a {
+    color: var(--silver);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  nav a:hover { color: var(--gold); }
+
+  .nav-cta {
+    border: 1px solid var(--gold);
+    padding: 10px 24px;
+    color: var(--gold) !important;
+    transition: all 0.3s !important;
+  }
+  .nav-cta:hover {
+    background: var(--gold);
+    color: var(--black) !important;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 60%, rgba(201,168,76,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 80% 20%, rgba(180,180,220,0.06) 0%, transparent 60%),
+      var(--black);
+  }
+
+  .moon {
+    position: absolute;
+    top: 8%; right: 12%;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%,
+      #f5f0e0 0%, #d4c890 30%, #b8a855 60%, #8a7a35 100%);
+    box-shadow:
+      0 0 60px rgba(201,168,76,0.3),
+      0 0 120px rgba(201,168,76,0.15),
+      inset -30px -20px 40px rgba(0,0,0,0.5);
+    animation: moonFloat 8s ease-in-out infinite;
+  }
+
+  @keyframes moonFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+  }
+
+  /* Moon craters */
+  .moon::before {
+    content: '';
+    position: absolute;
+    width: 30px; height: 30px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 50%;
+    top: 40px; left: 60px;
+    box-shadow: 50px 80px 0 -5px rgba(0,0,0,0.1),
+                80px 30px 0 -8px rgba(0,0,0,0.12);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 900px;
+    padding: 0 40px;
+    animation: fadeUp 1.2s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeUp 1s 0.2s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 12vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    margin-bottom: 10px;
+    animation: fadeUp 1s 0.4s ease both;
+  }
+
+  .hero-title em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 0.7em;
+    display: block;
+    letter-spacing: 0.1em;
+  }
+
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    color: var(--silver);
+    margin: 24px 0 48px;
+    animation: fadeUp 1s 0.6s ease both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1s 0.8s ease both;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    padding: 16px 44px;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--red-bright);
+    transform: translateX(-100%);
+    transition: transform 0.4s ease;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .btn-outline {
+    border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold);
+    padding: 16px 44px;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-outline:hover {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.08);
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--silver);
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    animation: fadeUp 1s 1.2s ease both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    background: rgba(201,168,76,0.03);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .stat {
+    padding: 40px 20px;
+    text-align: center;
+    border-right: 1px solid rgba(201,168,76,0.1);
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-top: 6px;
+  }
+
+  /* SECTION BASE */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 70px;
+  }
+
+  .section-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 6vw, 5rem);
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: var(--white);
+  }
+
+  .section-title em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 0.85em;
+  }
+
+  /* CATALOG */
+  .catalog {
+    padding: 120px 60px;
+    background: linear-gradient(to bottom, var(--black), var(--deep));
+  }
+
+  .filters {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    border: 1px solid rgba(201,168,76,0.25);
+    background: none;
+    color: var(--silver);
+    padding: 10px 24px;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.07);
+  }
+
+  .cars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 2px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+
+  .car-card {
+    background: var(--deep);
+    position: relative;
+    overflow: hidden;
+    group: true;
+    transition: transform 0.4s ease;
+  }
+  .car-card:hover { transform: translateY(-4px); }
+  .car-card:hover .car-img-wrap::after { opacity: 0.5; }
+
+  .car-badge {
+    position: absolute;
+    top: 20px; left: 20px;
+    z-index: 2;
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    font-weight: 500;
+  }
+  .badge-new { background: var(--gold); color: var(--black); }
+  .badge-used { background: rgba(255,255,255,0.1); color: var(--silver); border: 1px solid rgba(255,255,255,0.15); }
+  .badge-hot { background: var(--red); color: var(--white); }
+
+  .car-img-wrap {
+    height: 240px;
+    background: linear-gradient(135deg, #0f0f18, #1a1a28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .car-img-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 100%, rgba(201,168,76,0.3), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .car-emoji {
+    font-size: 5rem;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+    animation: carFloat 4s ease-in-out infinite;
+  }
+  @keyframes carFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .car-info {
+    padding: 28px 28px 32px;
+    border-top: 1px solid rgba(201,168,76,0.08);
+  }
+
+  .car-brand {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .car-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .car-specs {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .car-spec {
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--silver);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .car-spec::before {
+    content: '·';
+    color: var(--gold);
+    font-size: 1rem;
+  }
+
+  .car-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .car-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+  .car-price span {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .car-cta {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 12px 22px;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    transition: all 0.3s;
+  }
+  .car-cta:hover { background: var(--red-bright); transform: scale(1.05); }
+
+  /* FINANCING */
+  .financing {
+    padding: 120px 60px;
+    background: var(--black);
+  }
+
+  .financing-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .financing-visual {
+    position: relative;
+    height: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .fin-circle {
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.2);
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: spinSlow 20s linear infinite;
+  }
+  .fin-circle-2 {
+    width: 220px; height: 220px;
+    animation: spinSlow 15s linear infinite reverse;
+    border-color: rgba(201,168,76,0.3);
+  }
+  .fin-center {
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(201,168,76,0.2), rgba(201,168,76,0.05));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    position: absolute;
+    z-index: 2;
+  }
+
+  @keyframes spinSlow {
+    to { transform: rotate(360deg); }
+  }
+
+  .fin-dot {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  .financing-text h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  .financing-text h2 em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .financing-text p {
+    color: var(--silver);
+    line-height: 1.8;
+    margin-bottom: 36px;
+    font-size: 0.9rem;
+  }
+
+  .fin-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .fin-option {
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 20px;
+    transition: border-color 0.3s;
+  }
+  .fin-option:hover { border-color: var(--gold); }
+  .fin-option-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .fin-option-desc {
+    font-size: 0.65rem;
+    color: var(--silver);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials {
+    padding: 120px 60px;
+    background: linear-gradient(to bottom, var(--deep), var(--black));
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .testimonial {
+    background: rgba(201,168,76,0.03);
+    border: 1px solid rgba(201,168,76,0.1);
+    padding: 48px 36px;
+    position: relative;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .testimonial:hover {
+    border-color: rgba(201,168,76,0.3);
+    background: rgba(201,168,76,0.06);
+  }
+
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 6rem;
+    color: var(--gold);
+    opacity: 0.2;
+    line-height: 0.5;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .testimonial-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--white);
+    margin-bottom: 28px;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .author-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #8a6a1e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+  }
+
+  .author-name {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .author-car {
+    font-size: 0.6rem;
+    color: var(--silver);
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  .stars {
+    color: var(--gold);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    position: absolute;
+    top: 28px; right: 28px;
+  }
+
+  /* CONTACT */
+  .contact {
+    padding: 120px 60px;
+    background: var(--deep);
+    border-top: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .contact-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+  }
+
+  .contact-info h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 5vw, 4rem);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+  .contact-info h2 em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+  }
+  .contact-info p {
+    color: var(--silver);
+    line-height: 1.8;
+    margin-bottom: 48px;
+    font-size: 0.9rem;
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .contact-icon {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    color: var(--gold);
+  }
+
+  .contact-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .contact-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--white);
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .form-input, .form-select, .form-textarea {
+    background: rgba(201,168,76,0.04);
+    border: 1px solid rgba(201,168,76,0.15);
+    color: var(--white);
+    padding: 14px 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.3s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.07);
+  }
+  .form-select option { background: var(--deep); }
+  .form-textarea { height: 120px; resize: none; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .submit-btn {
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 18px;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: none;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+  .submit-btn:hover {
+    background: var(--red-bright);
+    letter-spacing: 0.4em;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 60px;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--black);
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(201,168,76,0.3);
+  }
+
+  .footer-copy {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--silver);
+    text-transform: uppercase;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 32px;
+  }
+  .footer-links a {
+    color: var(--silver);
+    text-decoration: none;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* WhatsApp floating */
+  .whatsapp-float {
+    position: fixed;
+    bottom: 40px; right: 40px;
+    width: 60px; height: 60px;
+    background: #25D366;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    z-index: 200;
+    box-shadow: 0 4px 30px rgba(37,211,102,0.4);
+    animation: waPulse 3s ease-in-out infinite;
+    text-decoration: none;
+    cursor: none;
+  }
+  @keyframes waPulse {
+    0%, 100% { box-shadow: 0 4px 30px rgba(37,211,102,0.4); }
+    50% { box-shadow: 0 4px 50px rgba(37,211,102,0.7); }
+  }
+
+  /* Divider */
+  .gold-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    margin: 20px auto 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    nav ul { display: none; }
+    .hero-title { font-size: 5rem; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .catalog { padding: 80px 24px; }
+    .cars-grid { grid-template-columns: 1fr; }
+    .financing-inner { grid-template-columns: 1fr; }
+    .financing-visual { display: none; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .testimonials { padding: 80px 24px; }
+    .contact-inner { grid-template-columns: 1fr; }
+    .contact { padding: 80px 24px; }
+    footer { flex-direction: column; gap: 24px; padding: 40px 24px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    .financing { padding: 80px 24px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Moon<span>Co</span></div>
+  <ul>
+    <li><a href="#catalogo">Catálogo</a></li>
+    <li><a href="#financiamiento">Financiamiento</a></li>
+    <li><a href="#testimonios">Testimonios</a></li>
+    <li><a href="#contacto" class="nav-cta">Cotizar ahora</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-bg"></div>
+  <div class="moon"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Bienvenido a la experiencia</p>
+    <h1 class="hero-title">
+      Moon
+      <em>Company</em>
+    </h1>
+    <p class="hero-sub">Donde cada auto tiene su propia historia bajo las estrellas</p>
+    <div class="hero-btns">
+      <a href="#catalogo" class="btn-primary"><span>Ver catálogo</span></a>
+      <a href="#contacto" class="btn-outline">Cotizar ahora</a>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    Explorar
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat">
+    <div class="stat-num">12+</div>
+    <div class="stat-label">Años de experiencia</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">800+</div>
+    <div class="stat-label">Autos vendidos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">50+</div>
+    <div class="stat-label">Modelos disponibles</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">99%</div>
+    <div class="stat-label">Clientes satisfechos</div>
+  </div>
+</div>
+
+<!-- CATALOG -->
+<section class="catalog" id="catalogo">
+  <div class="section-header">
+    <span class="section-tag">Nuestra flota</span>
+    <h2 class="section-title">Autos <em>estelares</em></h2>
+    <div class="gold-divider"></div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active">Todos</button>
+    <button class="filter-btn">Sedán</button>
+    <button class="filter-btn">SUV</button>
+    <button class="filter-btn">Pickup</button>
+    <button class="filter-btn">Deportivo</button>
+    <button class="filter-btn">Eléctrico</button>
+  </div>
+
+  <div class="cars-grid">
+    <div class="car-card">
+      <div class="car-badge badge-hot">🔥 Oferta</div>
+      <div class="car-img-wrap">
+        <div class="car-emoji">🏎️</div>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">BMW</div>
+        <div class="car-name">Serie 3 320i</div>
+        <div class="car-specs">
+          <span class="car-spec">2023</span>
+          <span class="car-spec">Sedán</span>
+          <span class="car-spec">184 hp</span>
+          <span class="car-spec">Nuevo</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-price">
+            <span>Desde</span>
+            $28,500
+          </div>
+          <button class="car-cta">Consultar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-card">
+      <div class="car-badge badge-new">Nuevo</div>
+      <div class="car-img-wrap" style="background: linear-gradient(135deg, #0d0f1a, #1a1020);">
+        <div class="car-emoji">🚙</div>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">Toyota</div>
+        <div class="car-name">RAV4 Hybrid</div>
+        <div class="car-specs">
+          <span class="car-spec">2024</span>
+          <span class="car-spec">SUV</span>
+          <span class="car-spec">219 hp</span>
+          <span class="car-spec">Híbrido</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-price">
+            <span>Desde</span>
+            $32,900
+          </div>
+          <button class="car-cta">Consultar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-card">
+      <div class="car-badge badge-used">Usado</div>
+      <div class="car-img-wrap" style="background: linear-gradient(135deg, #0a1010, #141e14);">
+        <div class="car-emoji">🚕</div>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">Ford</div>
+        <div class="car-name">Mustang GT</div>
+        <div class="car-specs">
+          <span class="car-spec">2021</span>
+          <span class="car-spec">Deportivo</span>
+          <span class="car-spec">450 hp</span>
+          <span class="car-spec">Usado</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-price">
+            <span>Desde</span>
+            $41,000
+          </div>
+          <button class="car-cta">Consultar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-card">
+      <div class="car-badge badge-new">Nuevo</div>
+      <div class="car-img-wrap" style="background: linear-gradient(135deg, #10100d, #1e1c10);">
+        <div class="car-emoji">⚡</div>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">Tesla</div>
+        <div class="car-name">Model 3</div>
+        <div class="car-specs">
+          <span class="car-spec">2024</span>
+          <span class="car-spec">Sedán</span>
+          <span class="car-spec">358 hp</span>
+          <span class="car-spec">Eléctrico</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-price">
+            <span>Desde</span>
+            $38,990
+          </div>
+          <button class="car-cta">Consultar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-card">
+      <div class="car-badge badge-hot">🔥 Último</div>
+      <div class="car-img-wrap" style="background: linear-gradient(135deg, #100a10, #1e101e);">
+        <div class="car-emoji">🚐</div>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">Chevrolet</div>
+        <div class="car-name">Tahoe Premier</div>
+        <div class="car-specs">
+          <span class="car-spec">2023</span>
+          <span class="car-spec">SUV</span>
+          <span class="car-spec">355 hp</span>
+          <span class="car-spec">Nuevo</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-price">
+            <span>Desde</span>
+            $55,400
+          </div>
+          <button class="car-cta">Consultar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-card">
+      <div class="car-badge badge-used">Usado</div>
+      <div class="car-img-wrap" style="background: linear-gradient(135deg, #0a0d10, #101520);">
+        <div class="car-emoji">🛻</div>
+      </div>
+      <div class="car-info">
+        <div class="car-brand">RAM</div>
+        <div class="car-name">1500 Laramie</div>
+        <div class="car-specs">
+          <span class="car-spec">2022</span>
+          <span class="car-spec">Pickup</span>
+          <span class="car-spec">395 hp</span>
+          <span class="car-spec">Usado</span>
+        </div>
+        <div class="car-footer">
+          <div class="car-price">
+            <span>Desde</span>
+            $47,800
+          </div>
+          <button class="car-cta">Consultar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINANCING -->
+<section class="financing" id="financiamiento">
+  <div class="financing-inner">
+    <div class="financing-visual">
+      <div class="fin-circle">
+        <div class="fin-dot"></div>
+      </div>
+      <div class="fin-circle fin-circle-2">
+        <div class="fin-dot"></div>
+      </div>
+      <div class="fin-center">💳</div>
+    </div>
+
+    <div class="financing-text">
+      <span class="section-tag">Planes a tu medida</span>
+      <h2>Tu auto,<br><em>sin esperar</em></h2>
+      <p>Accede a financiamiento flexible con las mejores tasas del mercado. Trabajamos con los principales bancos y financieras para que manejes tu auto hoy mismo.</p>
+
+      <div class="fin-options">
+        <div class="fin-option">
+          <div class="fin-option-title">0%</div>
+          <div class="fin-option-desc">Interés primeros 6 meses</div>
+        </div>
+        <div class="fin-option">
+          <div class="fin-option-title">12–60</div>
+          <div class="fin-option-desc">Cuotas mensuales</div>
+        </div>
+        <div class="fin-option">
+          <div class="fin-option-title">24h</div>
+          <div class="fin-option-desc">Aprobación rápida</div>
+        </div>
+        <div class="fin-option">
+          <div class="fin-option-title">10%</div>
+          <div class="fin-option-desc">Enganche mínimo</div>
+        </div>
+      </div>
+
+      <a href="#contacto" class="btn-primary"><span>Simular financiamiento</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonios">
+  <div class="section-header">
+    <span class="section-tag">Lo que dicen</span>
+    <h2 class="section-title">Clientes <em>bajo la luna</em></h2>
+    <div class="gold-divider"></div>
+  </div>
+
+  <div class="testimonials-grid">
+    <div class="testimonial">
+      <span class="stars">★★★★★</span>
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">El proceso fue increíblemente fácil. En dos días ya tenía las llaves de mi nuevo RAV4. El equipo de Moon Company es de otro nivel.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">👨</div>
+        <div>
+          <div class="author-name">Carlos Mendoza</div>
+          <div class="author-car">Toyota RAV4 Hybrid 2024</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial">
+      <span class="stars">★★★★★</span>
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">Nunca imaginé conseguir mi Mustang a ese precio. El financiamiento fue sencillo y el trato fue excepcional desde el primer momento.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">👩</div>
+        <div>
+          <div class="author-name">Andrea Torres</div>
+          <div class="author-car">Ford Mustang GT 2021</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testimonial">
+      <span class="stars">★★★★★</span>
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">Llevo tres autos comprados aquí y siempre vuelvo. La confianza que transmiten y la transparencia en todo el proceso no tiene comparación.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">👨‍💼</div>
+        <div>
+          <div class="author-name">Roberto Silva</div>
+          <div class="author-car">BMW Serie 3 · Cliente frecuente</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contacto">
+  <div class="contact-inner">
+    <div class="contact-info">
+      <span class="section-tag">Estamos aquí</span>
+      <h2>Hablemos de<br>tu próximo <em>auto</em></h2>
+      <p>Cuéntanos qué buscas y nuestro equipo te ayudará a encontrar el vehículo perfecto. Sin presiones, con total transparencia.</p>
+
+      <div class="contact-details">
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <div class="contact-label">Ubicación</div>
+            <div class="contact-value">Av. Principal 1420, Ciudad</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div>
+            <div class="contact-label">Teléfono</div>
+            <div class="contact-value">+1 (555) 420-MOON</div>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <div class="contact-label">Horario</div>
+            <div class="contact-value">Lun–Sáb · 9:00am – 7:00pm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input type="text" class="form-input" placeholder="Tu nombre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input type="tel" class="form-input" placeholder="+1 (000) 000-0000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué tipo de auto buscas?</label>
+        <select class="form-select">
+          <option value="">Seleccionar...</option>
+          <option>Sedán</option>
+          <option>SUV / Crossover</option>
+          <option>Pickup</option>
+          <option>Deportivo</option>
+          <option>Eléctrico / Híbrido</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Presupuesto aproximado</label>
+        <select class="form-select">
+          <option value="">Seleccionar...</option>
+          <option>Menos de $20,000</option>
+          <option>$20,000 – $35,000</option>
+          <option>$35,000 – $55,000</option>
+          <option>Más de $55,000</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mensaje (opcional)</label>
+        <textarea class="form-textarea" placeholder="Cuéntanos más sobre lo que buscas..."></textarea>
+      </div>
+      <button class="submit-btn">Enviar consulta →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Moon Co.</div>
+  <div class="footer-copy">© 2024 Moon Company · Todos los derechos reservados</div>
+  <div class="footer-links">
+    <a href="#">Inicio</a>
+    <a href="#catalogo">Catálogo</a>
+    <a href="#contacto">Contacto</a>
+    <a href="#">Privacidad</a>
+  </div>
+</footer>
+
+<!-- WhatsApp -->
+<a href="https://wa.me/15554266666" class="whatsapp-float" target="_blank" title="WhatsApp">💬</a>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 6 + 'px';
+    cursor.style.top = my - 6 + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx - 18 + 'px';
+    ring.style.top = ry - 18 + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('button, a, .filter-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'scale(2)';
+      ring.style.transform = 'scale(1.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'scale(1)';
+      ring.style.transform = 'scale(1)';
+    });
+  });
+
+  // Stars canvas
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const stars = Array.from({ length: 200 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.2 + 0.2,
+    a: Math.random(),
+    speed: Math.random() * 0.005 + 0.002,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  function drawStars(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      const alpha = s.a * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,168,76,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  drawStars(0);
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.car-card, .testimonial, .stat, .fin-option').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+
+  // Form submit
+  document.querySelector('.submit-btn').addEventListener('click', function() {
+    this.textContent = '✓ Mensaje enviado';
+    this.style.background = '#27ae60';
+    setTimeout(() => {
+      this.textContent = 'Enviar consulta →';
+      this.style.background = '';
+    }, 3000);
+  });
+</script>
+</body>
+</html>
